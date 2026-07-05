@@ -102,6 +102,16 @@ class TrackHandler(AbletonOSCHandler):
         self.osc_server.add_handler("/live/track/get/send", create_track_callback(track_get_send))
         self.osc_server.add_handler("/live/track/set/send", create_track_callback(track_set_send))
 
+        # Added for fader-renorm's dump_fader_curve.py: report the dB label Live
+        # would show for a given normalized volume, WITHOUT moving the fader.
+        # str_for_value is a pure value->label conversion. Reply: (track, value, label).
+        def track_get_volume_string_for(track, params: Tuple[Any] = ()):
+            value = float(params[0])
+            return value, track.mixer_device.volume.str_for_value(value)
+
+        self.osc_server.add_handler("/live/track/get/volume_string_for",
+                                    create_track_callback(track_get_volume_string_for))
+
         def track_delete_clip(track, params: Tuple[Any]):
             clip_index, = params
             track.clip_slots[clip_index].delete_clip()
